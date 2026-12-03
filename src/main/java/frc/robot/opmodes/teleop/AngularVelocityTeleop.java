@@ -2,6 +2,8 @@ package frc.robot.opmodes.teleop;
 
 import frc.robot.Robot;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.button.CommandGenericHID;
+import org.wpilib.command3.button.CommandJoystick;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
 import org.wpilib.driverstation.XboxController;
@@ -17,9 +19,9 @@ import yams.commands3.swerve.SwerveInputStream;
 @Teleop(name = "Angular Velocity Control")
 public class AngularVelocityTeleop implements OpMode
 {
-
-  private final CommandXboxController driverXbox = new CommandXboxController(0);
   private final SwerveInputStream     driveStream;
+
+  private final CommandJoystick driverJoystick = new CommandJoystick(0);
 
   /**
    * Creates the teleop opmode. The OpModeRobot framework calls this when the opmode is selected on the driver station,
@@ -29,9 +31,8 @@ public class AngularVelocityTeleop implements OpMode
    */
   public AngularVelocityTeleop(Robot robot)
   {
-    XboxController hid = driverXbox.getController();
-    driveStream = SwerveInputStream.of(robot.swerve.getDrive(), () -> -hid.getLeftY(), () -> -hid.getLeftX())
-        .withControllerRotationAxis(() -> -hid.getRightX())
+    driveStream = SwerveInputStream.of(robot.swerve.getDrive(), () -> -driverJoystick.getY(), () -> -driverJoystick.getX())
+        .withControllerRotationAxis(() -> -driverJoystick.getTwist())
         .withDeadband(0.05)
         .withScaleTranslation(DriverButtons.NORMAL_SPEED_SCALE)
         .withScaleRotation(DriverButtons.NORMAL_SPEED_SCALE)
@@ -46,6 +47,6 @@ public class AngularVelocityTeleop implements OpMode
     }).named("Drive Angular Velocity");
 
     RobotModeTriggers.teleop().whileTrue(driveCommand);
-    DriverButtons.bind(robot, driverXbox, driveStream);
+    DriverButtons.bind(robot, driverJoystick, driveStream);
   }
 }

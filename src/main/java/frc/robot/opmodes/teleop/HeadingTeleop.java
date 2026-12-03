@@ -4,6 +4,8 @@ import static org.wpilib.units.Units.Radians;
 
 import frc.robot.Robot;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.button.CommandGenericHID;
+import org.wpilib.command3.button.CommandJoystick;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
 import org.wpilib.driverstation.Alliance;
@@ -25,24 +27,24 @@ public class HeadingTeleop implements OpMode
 
   private static final double         HEADING_STICK_DEADBAND = 0.5;
 
-  private final CommandXboxController driverXbox             = new CommandXboxController(0);
+  private final CommandJoystick driverJoystick = new CommandJoystick(0);
+
   private final SwerveInputStream     driveStream;
 
   /**
    * Creates the teleop opmode. The OpModeRobot framework calls this when the opmode is selected on the driver station,
    * so the bindings below only exist while it is selected.
+   * NOTE: Will not work
    *
    * @param robot The robot instance to control.
    */
   public HeadingTeleop(Robot robot)
   {
-    XboxController hid = driverXbox.getController();
-    driveStream = SwerveInputStream.of(robot.swerve.getDrive(), () -> -hid.getLeftY(), () -> -hid.getLeftX())
+    driveStream = SwerveInputStream.of(robot.swerve.getDrive(), () -> -driverJoystick.getY(), () -> -driverJoystick.getX())
         .withDeadband(0.05)
         .withScaleTranslation(DriverButtons.NORMAL_SPEED_SCALE)
         .withScaleRotation(DriverButtons.NORMAL_SPEED_SCALE)
         .withAllianceRelativeControl()
-        .withControllerHeadingAxis(() -> -hid.getRightX(), () -> -hid.getRightY())
         .withHeadingControl(() -> true);
 
     Command driveCommand = robot.swerve.run(coroutine -> {
@@ -54,7 +56,7 @@ public class HeadingTeleop implements OpMode
     }).named("Drive Heading");
 
     RobotModeTriggers.teleop().whileTrue(driveCommand);
-    DriverButtons.bind(robot, driverXbox, driveStream);
+    DriverButtons.bind(robot, driverJoystick, driveStream);
   }
 
   private static boolean isRedAlliance()

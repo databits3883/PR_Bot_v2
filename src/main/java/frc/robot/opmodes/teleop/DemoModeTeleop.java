@@ -2,6 +2,7 @@ package frc.robot.opmodes.teleop;
 
 import frc.robot.Robot;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.button.CommandJoystick;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
 import org.wpilib.driverstation.XboxController;
@@ -20,7 +21,7 @@ public class DemoModeTeleop implements OpMode
 
   private static final double         DEMO_SPEED_SCALE = 0.3;
 
-  private final CommandXboxController driverXbox       = new CommandXboxController(0);
+  private final CommandJoystick driverJoystick = new CommandJoystick(0);
   private final SwerveInputStream     driveStream;
 
   /**
@@ -31,9 +32,8 @@ public class DemoModeTeleop implements OpMode
    */
   public DemoModeTeleop(Robot robot)
   {
-    XboxController hid = driverXbox.getController();
-    driveStream = SwerveInputStream.of(robot.swerve.getDrive(), () -> -hid.getLeftY(), () -> -hid.getLeftX())
-        .withControllerRotationAxis(() -> -hid.getRightX())
+    driveStream = SwerveInputStream.of(robot.swerve.getDrive(), () -> -driverJoystick.getY(), () -> -driverJoystick.getX())
+        .withControllerRotationAxis(() -> -driverJoystick.getTwist())
         .withDeadband(0.05)
         .withRobotRelative()
         .withScaleTranslation(DEMO_SPEED_SCALE)
@@ -48,6 +48,6 @@ public class DemoModeTeleop implements OpMode
     }).named("Drive Demo Mode");
 
     RobotModeTriggers.teleop().whileTrue(driveCommand);
-    DriverButtons.bind(robot, driverXbox);
+    DriverButtons.bind(robot, driverJoystick);
   }
 }

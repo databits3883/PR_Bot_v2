@@ -4,6 +4,8 @@ import static org.wpilib.units.Units.Meters;
 
 import frc.robot.Robot;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.button.CommandGenericHID;
+import org.wpilib.command3.button.CommandJoystick;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -32,39 +34,41 @@ final class DriverButtons
   /**
    * Bind the shared driver buttons without speed boost (e.g. for demo mode).
    * <ul>
-   *   <li>Y (hold): drive to a demo point with YAMS' driveToPose.</li>
-   *   <li>X (hold): lock the wheels in an X pattern so the robot cannot easily be pushed.</li>
-   *   <li>Menu + View: zero the gyro.</li>
+   *   <li>15 (hold): drive to a demo point with YAMS' driveToPose.</li>
+   *   <li>14 (hold): lock the wheels in an X pattern so the robot cannot easily be pushed.</li>
+   *   <li>13: zero the gyro.</li>
    * </ul>
    *
    * @param robot      The robot instance to control.
-   * @param driverXbox The driver controller created by the opmode.
+   * @param driverJoystick The driver controller created by the opmode.
    */
-  static void bind(Robot robot, CommandXboxController driverXbox)
+  static void bind(Robot robot, CommandJoystick driverJoystick)
   {
-    driverXbox.y().whileTrue(robot.swerve.driveToPose(new Pose2d(Meters.of(3), Meters.of(3),
+    CommandGenericHID  driverHID = driverJoystick.getHID();
+    driverHID.button(15).whileTrue(robot.swerve.driveToPose(new Pose2d(Meters.of(3), Meters.of(3),
                                                                  Rotation2d.fromDegrees(180))));
-    driverXbox.x().whileTrue(robot.swerve.lockPose());
-    driverXbox.menu().and(driverXbox.view()).onTrue(robot.swerve.zeroGyro());
+    driverHID.button(14).whileTrue(robot.swerve.lockPose());
+    driverHID.button(13).onTrue(robot.swerve.zeroGyro());
   }
 
   /**
    * Bind the shared driver buttons including speed boost for standard teleop opmodes.
    * <ul>
-   *   <li>Right Bumper (hold): increase drive speed scale from 50% to 100%.</li>
-   *   <li>Y (hold): drive to a demo point with YAMS' driveToPose.</li>
-   *   <li>X (hold): lock the wheels in an X pattern so the robot cannot easily be pushed.</li>
-   *   <li>Menu + View: zero the gyro.</li>
+   *   <li>Trigger (hold): increase drive speed scale from 50% to 100%.</li>
+   *   <li>15 (hold): drive to a demo point with YAMS' driveToPose.</li>
+   *   <li>14 (hold): lock the wheels in an X pattern so the robot cannot easily be pushed.</li>
+   *   <li>13: zero the gyro.</li>
    * </ul>
    *
    * @param robot       The robot instance to control.
-   * @param driverXbox  The driver controller created by the opmode.
+   * @param driverJoystick The driver controller created by the opmode.
    * @param driveStream The swerve input stream of the opmode to boost.
    */
-  static void bind(Robot robot, CommandXboxController driverXbox, SwerveInputStream driveStream)
+  static void bind(Robot robot, CommandJoystick driverJoystick, SwerveInputStream driveStream)
   {
-    bind(robot, driverXbox);
-    driverXbox.rightBumper().whileTrue(
+    CommandGenericHID  driverHID = driverJoystick.getHID();
+    bind(robot, driverJoystick);
+    driverHID.button(1).whileTrue(
         Command.noRequirements(coroutine -> {
           driveStream.withScaleTranslation(BOOST_SPEED_SCALE)
                      .withScaleRotation(BOOST_SPEED_SCALE);

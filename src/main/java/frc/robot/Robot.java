@@ -7,6 +7,7 @@ package frc.robot;
 import static org.wpilib.units.Units.MilliOhms;
 import static org.wpilib.units.Units.Volts;
 
+import frc.robot.mechanisms.ArmMechanism;
 import frc.robot.mechanisms.SwerveDriveMechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.internal.DriverStationBackend;
@@ -26,6 +27,11 @@ public class Robot extends OpModeRobot
    * Swerve drive built by YAGSL from {@code deploy/swerve/base}.
    */
   public final SwerveDriveMechanism  swerve     = new SwerveDriveMechanism();
+  /**
+   * YAMS arm integration point. Configure with the robot's actual motor and arm geometry before
+   * scheduling arm commands.
+   */
+  public final ArmMechanism          arm        = new ArmMechanism();  
 
   private final Scheduler scheduler = Scheduler.getDefault();
 
@@ -71,6 +77,7 @@ public class Robot extends OpModeRobot
   public void robotPeriodic()
   {
     swerve.periodic();
+    arm.periodic();    
     scheduler.run();
   }
 
@@ -81,5 +88,6 @@ public class Robot extends OpModeRobot
   public void simulationPeriodic()
   {
     swerve.simulationPeriodic();
+    arm.simulationPeriodic();    
   }
 }

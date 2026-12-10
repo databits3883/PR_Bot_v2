@@ -1,5 +1,6 @@
 package frc.robot.opmodes.teleop;
 
+import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Meters;
 
 import frc.robot.Robot;
@@ -68,6 +69,12 @@ final class DriverButtons
   {
     CommandGenericHID  driverHID = driverJoystick.getHID();
     bind(robot, driverJoystick);
+    driverHID.button(2).whileTrue(robot.armMechanism.setAngle(Degrees.of(90.0)));
+
+    // Drive the arm with a duty cycle while the left (X) or top (Y) face button is held., examples of set duty cycle below
+    //robot.exampleController.faceLeft().whileTrue(robot.armMechanism.set(0.3));
+    //robot.exampleController.faceUp().whileTrue(robot.armMechanism.set(-0.3));
+
     driverHID.button(1).whileTrue(
         Command.noRequirements(coroutine -> {
           driveStream.withScaleTranslation(BOOST_SPEED_SCALE)

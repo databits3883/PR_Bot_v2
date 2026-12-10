@@ -32,7 +32,7 @@ class RobotTest
   void robotBuildsAndRuns()
   {
     Robot robot = new Robot();
-    assertNotNull(robot.arm);    
+    assertNotNull(robot.armMechanism);    
     assertNotNull(new AngularVelocityTeleop(robot));
     assertNotNull(new HeadingTeleop(robot));
     assertNotNull(new DemoModeTeleop(robot));

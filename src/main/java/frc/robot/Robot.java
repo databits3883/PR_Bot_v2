@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.MilliOhms;
 import static org.wpilib.units.Units.Volts;
 
@@ -13,6 +14,9 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
+import org.wpilib.system.Notifier;
+import org.wpilib.telemetry.Telemetry;
+
 import yams.core.motorcontrollers.simulation.BatterySim;
 
 /**
@@ -31,9 +35,12 @@ public class Robot extends OpModeRobot
    * YAMS arm integration point. Configure with the robot's actual motor and arm geometry before
    * scheduling arm commands.
    */
-  public final ArmMechanism          arm        = new ArmMechanism();  
+  public final ArmMechanism armMechanism        = new ArmMechanism();  
 
-  private final Scheduler scheduler = Scheduler.getDefault();
+  private final Scheduler scheduler   = Scheduler.getDefault();
+
+  // Runs the arm's simulation, kept so it is not garbage collected.
+  private Notifier simulationNotifier;
 
   /**
    * This function is run when the robot is first started up and should be used for any initialization code. How the
@@ -42,6 +49,8 @@ public class Robot extends OpModeRobot
    */
   public Robot()
   {
+    // When no other command is using the arm, hold the arm where it starts.
+    armMechanism.setDefaultCommand(armMechanism.hold(Degrees.of(0.0)));
     configureBatterySim();
 
     if (isSimulation())
@@ -77,9 +86,23 @@ public class Robot extends OpModeRobot
   public void robotPeriodic()
   {
     swerve.periodic();
-    arm.periodic();    
+
+    // Update the mechanism before the scheduler runs its commands.
+    armMechanism.periodic();
     scheduler.run();
+
+    // Publish the scheduler, so that a dashboard shows which commands are running.
+    Telemetry.log("Scheduler", scheduler, Scheduler.proto);
   }
+
+  @Override
+  public void simulationInit() {
+    // Runs once when the simulation starts. Steps the arm's simulation in its own
+    // Notifier, every robot loop period, as the YAMS examples do.
+    simulationNotifier = new Notifier(armMechanism::simulationPeriodic);
+    simulationNotifier.setName("ArmMechanism Simulation");
+    simulationNotifier.startPeriodic(getPeriod());
+  }  
 
   /**
    * This function is called periodically whilst in simulation.
@@ -88,6 +111,6 @@ public class Robot extends OpModeRobot
   public void simulationPeriodic()
   {
     swerve.simulationPeriodic();
-    arm.simulationPeriodic();    
+    armMechanism.simulationPeriodic();    
   }
 }
